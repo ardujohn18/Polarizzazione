@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polarizzazione di un isolante</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--text-primary:#1a1a1a;--text-secondary:#5e5e5e;--border-strong:#b3b3b3;--bg-accent:#E6F1FB;--border-accent:#185FA5;--text-accent:#0C447C}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1f1e;--text-primary:#f0f0f0;--text-secondary:#b3b3b3;--border-strong:#666;--bg-accent:#0C447C;--border-accent:#85B7EB;--text-accent:#B5D4F4}}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--text-primary);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--text-secondary);font-size:14px}
+.btn{padding:6px 14px;border:0.5px solid var(--border-strong);border-radius:8px;background:var(--bg);color:var(--text-primary);font-size:14px;cursor:pointer}
+.btn.on{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+svg{color:var(--text-secondary);display:block}
+.th{font-size:14px;font-weight:500;fill:var(--text-primary);font-family:inherit}
+.ts{font-size:12px;fill:var(--text-secondary);font-family:inherit}
+.arr{stroke:var(--text-secondary);fill:none}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5}.c-blue>text{fill:#0C447C}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D}.c-coral>text{fill:#712B13}
+.c-gray{fill:#EFEFEF;stroke:#5E5E5E}
+@media (prefers-color-scheme:dark){
+.c-blue>rect{fill:#0C447C;stroke:#85B7EB}.c-blue>text{fill:#B5D4F4}
+.c-coral>rect{fill:#712B13;stroke:#F0997B}.c-coral>text{fill:#F5C4B3}
+.c-gray{fill:#444;stroke:#B3B3B3}}
+</style>
+</head>
+<body>
+<main>
+<h1>Polarizzazione di un isolante</h1>
+<p class="sub">Avvicina la bacchetta al pezzetto di carta e osserva come si separano le cariche nelle molecole.</p>
+<div style="display:flex;gap:8px;margin:0 0 8px">
+<button class="btn on" id="bneg" onclick="setSign(true)">Plastica (−)</button>
+<button class="btn" id="bpos" onclick="setSign(false)">Vetro (+)</button>
+</div>
+<svg width="100%" viewBox="0 0 680 330" role="img" aria-label="Polarizzazione della carta">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<g id="rod" class="c-blue"><rect x="240" y="0" width="200" height="28" rx="14" stroke-width="0.5"/></g>
+<rect class="c-gray" x="190" y="200" width="300" height="90" rx="4" stroke-width="0.5"/>
+<g id="dip"></g>
+<line id="arrow" x1="520" y1="195" x2="520" y2="150" class="arr" marker-end="url(#arrow)" stroke-width="2"/>
+<text id="alab" class="ts" x="532" y="172" dominant-baseline="central">attrazione</text>
+<text class="ts" x="340" y="312" text-anchor="middle">Carta neutra: le cariche si separano solo di poco</text>
+</svg>
+<div style="display:flex;align-items:center;gap:12px;margin:8px 0 0;font-size:14px;color:var(--text-secondary)">
+<span>Lontana</span>
+<input type="range" id="sl" min="0" max="100" value="30" style="flex:1" oninput="upd()" aria-label="Distanza della bacchetta">
+<span>Vicina</span>
+</div>
+<div id="out" style="margin-top:8px;font-size:14px;color:var(--text-secondary)"></div>
+</main>
+<script>
+var NS='http://www.w3.org/2000/svg',neg=true,xs=[225,285,345,405,465],D=[];
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+var dip=document.getElementById('dip'),rod=document.getElementById('rod');
+xs.forEach(function(x){
+var l=mk('line',{x1:x,x2:x,stroke:'#878787','stroke-width':1.5},dip);
+var a=mk('circle',{cx:x,r:9},dip),b=mk('circle',{cx:x,r:9},dip);
+var ta=mk('text',{x:x,class:'th','text-anchor':'middle','dominant-baseline':'central'},dip),tb=mk('text',{x:x,class:'th','text-anchor':'middle','dominant-baseline':'central'},dip);
+ta.style.fill='#fff';tb.style.fill='#fff';
+D.push({l:l,a:a,b:b,ta:ta,tb:tb});
+});
+var S=[];
+[270,305,340,375,410].forEach(function(x){var t=mk('text',{x:x,y:14,class:'th','text-anchor':'middle','dominant-baseline':'central'},rod);S.push(t)});
+function setSign(n){neg=n;document.getElementById('bneg').classList.toggle('on',n);document.getElementById('bpos').classList.toggle('on',!n);upd()}
+function upd(){
+var v=+document.getElementById('sl').value,s=Math.pow(v/100,1.3);
+rod.setAttribute('class',neg?'c-blue':'c-coral');
+rod.setAttribute('transform','translate(0,'+(10+1.4*v)+')');
+S.forEach(function(t){t.textContent=neg?'−':'+'});
+var h=(4+56*s)/2,cy=245,POS='#D85A30',NEG='#378ADD';
+D.forEach(function(d){
+var ty=cy-h,by=cy+h,topPos=neg;
+d.l.setAttribute('y1',ty);d.l.setAttribute('y2',by);
+d.a.setAttribute('cy',ty);d.b.setAttribute('cy',by);
+d.a.setAttribute('fill',topPos?POS:NEG);d.b.setAttribute('fill',topPos?NEG:POS);
+d.a.setAttribute('opacity',0.4+0.6*s);d.b.setAttribute('opacity',0.4+0.6*s);
+d.ta.setAttribute('y',ty);d.tb.setAttribute('y',by);
+d.ta.textContent=topPos?'+':'−';d.tb.textContent=topPos?'−':'+';
+var o=s>0.35?1:0;d.ta.setAttribute('opacity',o);d.tb.setAttribute('opacity',o);
+});
+var ar=document.getElementById('arrow'),al=document.getElementById('alab');
+var len=6+70*s;
+ar.setAttribute('y2',195-len);ar.style.opacity=s<0.03?0:0.35+0.65*s;
+al.setAttribute('y',195-len/2);al.style.opacity=s<0.03?0:1;
+document.getElementById('out').textContent='Polarizzazione: '+Math.round(s*100)+'%  ·  la carica indotta vicina alla bacchetta è '+(neg?'positiva':'negativa')+'.';
+}
+upd();
+</script>
+</body>
+</html>
